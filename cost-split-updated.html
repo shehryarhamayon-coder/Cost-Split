@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cost Split</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f2f2f7;
+      color: #111;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      margin: 10px 0 20px;
+      font-size: 34px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 14px;
+      font-size: 17px;
+      background: #fafafa;
+    }
+
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .friend-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 17px;
+    }
+
+    .friend-option:last-child {
+      border-bottom: none;
+    }
+
+    input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: #007aff;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      background: #007aff;
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .payment-btn {
+      background: #34c759;
+    }
+
+    .friend-card {
+      background: #fafafa;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px;
+      border: 1px solid #eee;
+    }
+
+    .friend-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .balance-positive {
+      color: #007aff;
+    }
+
+    .balance-negative {
+      color: #ff3b30;
+    }
+
+    .balance-label {
+      font-size: 13px;
+      margin-top: 4px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    .record {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid #e5e5ea;
+      font-size: 15px;
+    }
+
+    .record small {
+      color: #777;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .record-amount.positive {
+      color: #007aff;
+      font-weight: 700;
+    }
+
+    .record-amount.negative {
+      color: #34c759;
+      font-weight: 700;
+    }
+
+    .record-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      min-width: 82px;
+    }
+
+    .small-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .edit-btn {
+      background: #ff9500;
+    }
+
+    .copy-btn {
+      background: #5856d6;
+      margin-top: 10px;
+      padding: 11px;
+      font-size: 15px;
+    }
+
+    .delete-btn,
+    .clear-btn {
+      background: #ff3b30;
+    }
+
+    .clear-btn {
+      margin-top: 8px;
+    }
+
+    .empty {
+      color: #777;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: #e8f3ff;
+      color: #0055aa;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .helper-text {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    .edit-section,
+    .copy-section {
+      display: none;
+    }
+
+    .edit-section {
+      border: 2px solid #ff9500;
+    }
+
+    .copy-section {
+      border: 2px solid #5856d6;
+    }
+
+    .cancel-btn {
+      background: #8e8e93;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>Cost Split</h1>
+
+    <div id="message" class="message"></div>
+
+    <div id="copySection" class="card copy-section">
+      <h2>Copy Records</h2>
+      <p class="helper-text">Copy this text and send it to your friend.</p>
+      <textarea id="copyText" readonly></textarea>
+      <button id="copyTextBtn" type="button">Copy Text</button>
+      <button id="closeCopyBtn" type="button" class="cancel-btn">Close</button>
+    </div>
+
+    <div id="editSection" class="card edit-section">
+      <h2>Edit Record</h2>
+
+      <label for="editFriend">Friend</label>
+      <select id="editFriend">
+        <option value="SHEHRYAR">SHEHRYAR</option>
+        <option value="UZAIR">UZAIR</option>
+        <option value="FAISAL">FAISAL</option>
+        <option value="WAQAR">WAQAR</option>
+        <option value="AWAIS">AWAIS</option>
+        <option value="DANIYAL">DANIYAL</option>
+      </select>
+
+      <label for="editName">Record name</label>
+      <input id="editName" type="text" placeholder="Example: Pizza" />
+
+      <label for="editAmount">Amount</label>
+      <input id="editAmount" type="number" inputmode="decimal" placeholder="Example: 20" />
+
+      <label for="editDate">Date</label>
+      <input id="editDate" type="date" />
+
+      <label for="editType">Type</label>
+      <select id="editType">
+        <option value="expense">They have to pay you</option>
+        <option value="gotPayment">I got payment from them</option>
+        <option value="haveToGive">I have to give them</option>
+      </select>
+
+      <button id="saveEditBtn" type="button">Save Edited Record</button>
+      <button id="cancelEditBtn" type="button" class="cancel-btn">Cancel Edit</button>
+    </div>
+
+    <div class="card">
+      <h2>Add Shared Item</h2>
+
+      <label for="itemName">Item name</label>
+      <input id="itemName" type="text" placeholder="Example: Pizza" />
+
+      <label for="cost">Cost</label>
+      <input id="cost" type="number" inputmode="decimal" placeholder="Example: 45" />
+
+      <label>Divide among</label>
+
+      <div class="friend-option"><span>SHEHRYAR</span><input type="checkbox" value="SHEHRYAR" class="friendCheck" /></div>
+      <div class="friend-option"><span>UZAIR</span><input type="checkbox" value="UZAIR" class="friendCheck" /></div>
+      <div class="friend-option"><span>FAISAL</span><input type="checkbox" value="FAISAL" class="friendCheck" /></div>
+      <div class="friend-option"><span>WAQAR</span><input type="checkbox" value="WAQAR" class="friendCheck" /></div>
+      <div class="friend-option"><span>AWAIS</span><input type="checkbox" value="AWAIS" class="friendCheck" /></div>
+      <div class="friend-option"><span>DANIYAL</span><input type="checkbox" value="DANIYAL" class="friendCheck" /></div>
+
+      <button id="saveExpenseBtn" type="button">Save Share</button>
+    </div>
+
+    <div class="card">
+      <h2>Add Payment / Balance</h2>
+
+      <label for="paymentFriend">Friend</label>
+      <select id="paymentFriend">
+        <option value="SHEHRYAR">SHEHRYAR</option>
+        <option value="UZAIR">UZAIR</option>
+        <option value="FAISAL">FAISAL</option>
+        <option value="WAQAR">WAQAR</option>
+        <option value="AWAIS">AWAIS</option>
+        <option value="DANIYAL">DANIYAL</option>
+      </select>
+
+      <label for="paymentAmount">Amount</label>
+      <input id="paymentAmount" type="number" inputmode="decimal" placeholder="Example: 20" />
+
+      <label for="paymentType">Type</label>
+      <select id="paymentType">
+        <option value="gotPayment">I got payment from them</option>
+        <option value="haveToGive">I have to give them</option>
+      </select>
+
+      <button id="savePaymentBtn" type="button" class="payment-btn">Save Payment / Balance</button>
+    </div>
+
+    <div class="card">
+      <h2>Friend Records</h2>
+      <div id="records"></div>
+      <button id="clearAllBtn" type="button" class="clear-btn">Clear All Records</button>
+    </div>
+  </div>
+
+  <script>
+    const friends = ["SHEHRYAR", "UZAIR", "FAISAL", "WAQAR", "AWAIS", "DANIYAL"];
+    const storageKey = "costSplitRecords_v4";
+    const backupStorageKeys = ["costSplitRecords_v3", "costSplitRecords_v2", "costSplitRecords"];
+
+    let editingFriend = null;
+    let editingRecordId = null;
+
+    function createEmptyRecords() {
+      return {
+        "SHEHRYAR": [],
+        "UZAIR": [],
+        "FAISAL": [],
+        "WAQAR": [],
+        "AWAIS": [],
+        "DANIYAL": []
+      };
+    }
+
+    function createRecordId() {
+      return "rec_" + Date.now() + "_" + Math.floor(Math.random() * 1000000);
+    }
+
+    function getTodayInputDate() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      return year + "-" + month + "-" + day;
+    }
+
+    function displayDateFromInput(inputDate) {
+      if (!inputDate) return new Date().toLocaleDateString();
+      const parts = inputDate.split("-");
+      if (parts.length !== 3) return inputDate;
+      return parts[1] + "/" + parts[2] + "/" + parts[0];
+    }
+
+    function inputDateFromDisplay(displayDate) {
+      if (!displayDate) return getTodayInputDate();
+      if (displayDate.includes("-")) return displayDate;
+      const parts = displayDate.split("/");
+      if (parts.length !== 3) return getTodayInputDate();
+      let month = parts[0].padStart(2, "0");
+      let day = parts[1].padStart(2, "0");
+      let year = parts[2];
+      if (year.length === 2) year = "20" + year;
+      return year + "-" + month + "-" + day;
+    }
+
+    function loadRecords() {
+      let rawData = localStorage.getItem(storageKey);
+
+      if (!rawData) {
+        for (let i = 0; i < backupStorageKeys.length; i++) {
+          rawData = localStorage.getItem(backupStorageKeys[i]);
+          if (rawData) break;
+        }
+      }
+
+      let data;
+
+      try {
+        data = rawData ? JSON.parse(rawData) : createEmptyRecords();
+      } catch (error) {
+        data = createEmptyRecords();
+      }
+
+      friends.forEach(function(friend) {
+        if (!Array.isArray(data[friend])) {
+          data[friend] = [];
+        }
+
+        data[friend].forEach(function(item) {
+          if (!item.id) item.id = createRecordId();
+          if (typeof item.amount !== "number" && typeof item.share === "number") item.amount = item.share;
+          if (typeof item.amount !== "number") item.amount = 0;
+          if (!item.type) item.type = item.amount >= 0 ? "expense" : "gotPayment";
+          if (!item.itemName) item.itemName = "Record";
+          if (!item.date) item.date = new Date().toLocaleDateString();
+        });
+      });
+
+      return data;
+    }
+
+    let records = loadRecords();
+    saveData();
+
+    function saveData() {
+      localStorage.setItem(storageKey, JSON.stringify(records));
+      localStorage.setItem("costSplitRecords_v3", JSON.stringify(records));
+      localStorage.setItem("costSplitRecords_v2", JSON.stringify(records));
+      localStorage.setItem("costSplitRecords", JSON.stringify(records));
+    }
+
+    function showMessage(text) {
+      const message = document.getElementById("message");
+      message.textContent = text;
+      message.style.display = "block";
+
+      setTimeout(function() {
+        message.style.display = "none";
+      }, 2500);
+    }
+
+    function saveExpense() {
+      const itemName = document.getElementById("itemName").value.trim();
+      const cost = parseFloat(document.getElementById("cost").value);
+      const selectedBoxes = document.querySelectorAll(".friendCheck:checked");
+      const selected = [];
+
+      selectedBoxes.forEach(function(box) {
+        selected.push(box.value);
+      });
+
+      if (!itemName) {
+        showMessage("Please enter item name.");
+        return;
+      }
+
+      if (!cost || cost <= 0) {
+        showMessage("Please enter a valid cost.");
+        return;
+      }
+
+      if (selected.length === 0) {
+        showMessage("Please select at least one friend.");
+        return;
+      }
+
+      const share = cost / selected.length;
+      const today = displayDateFromInput(getTodayInputDate());
+
+      selected.forEach(function(friend) {
+        records[friend].push({
+          id: createRecordId(),
+          type: "expense",
+          itemName: itemName,
+          totalCost: cost,
+          amount: share,
+          date: today
+        });
+      });
+
+      saveData();
+      renderRecords();
+
+      document.getElementById("itemName").value = "";
+      document.getElementById("cost").value = "";
+      document.querySelectorAll(".friendCheck").forEach(function(box) {
+        box.checked = false;
+      });
+
+      showMessage("Expense saved successfully.");
+    }
+
+    function savePayment() {
+      const friend = document.getElementById("paymentFriend").value;
+      const amount = parseFloat(document.getElementById("paymentAmount").value);
+      const paymentType = document.getElementById("paymentType").value;
+      const today = displayDateFromInput(getTodayInputDate());
+
+      if (!amount || amount <= 0) {
+        showMessage("Please enter a valid amount.");
+        return;
+      }
+
+      const recordName = paymentType === "gotPayment" ? "I got payment from them" : "I have to give them";
+
+      records[friend].push({
+        id: createRecordId(),
+        type: paymentType,
+        itemName: recordName,
+        amount: -amount,
+        date: today
+      });
+
+      saveData();
+      renderRecords();
+
+      document.getElementById("paymentAmount").value = "";
+      showMessage("Saved successfully.");
+    }
+
+    function getRecordAmount(item) {
+      if (typeof item.amount === "number") return item.amount;
+      if (typeof item.share === "number") return item.share;
+      return 0;
+    }
+
+    function getPositiveAmount(item) {
+      return Math.abs(getRecordAmount(item));
+    }
+
+    function getBalanceInfo(total) {
+      if (total > 0) {
+        return {
+          amount: "$" + total.toFixed(2),
+          label: "They have to pay you",
+          className: "balance-positive"
+        };
+      }
+
+      if (total < 0) {
+        return {
+          amount: "$" + Math.abs(total).toFixed(2),
+          label: "You have to give them",
+          className: "balance-negative"
+        };
+      }
+
+      return {
+        amount: "$0.00",
+        label: "Settled",
+        className: "balance-positive"
+      };
+    }
+
+    function getRecordLabel(item) {
+      if (item.type === "gotPayment") return "Payment received";
+      if (item.type === "haveToGive") return "You have to give them";
+      return item.itemName;
+    }
+
+    function startEdit(friend, recordId) {
+      const item = records[friend].find(function(record) {
+        return record.id === recordId;
+      });
+
+      if (!item) {
+        showMessage("Record not found.");
+        return;
+      }
+
+      editingFriend = friend;
+      editingRecordId = recordId;
+
+      document.getElementById("editFriend").value = friend;
+      document.getElementById("editName").value = item.itemName;
+      document.getElementById("editAmount").value = getPositiveAmount(item).toFixed(2);
+      document.getElementById("editDate").value = inputDateFromDisplay(item.date);
+      document.getElementById("editType").value = item.type || "expense";
+
+      document.getElementById("editSection").style.display = "block";
+      document.getElementById("editSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function saveEditedRecord() {
+      if (!editingFriend || !editingRecordId) {
+        showMessage("No record selected for editing.");
+        return;
+      }
+
+      const newFriend = document.getElementById("editFriend").value;
+      const newName = document.getElementById("editName").value.trim();
+      const newAmountInput = parseFloat(document.getElementById("editAmount").value);
+      const newDateInput = document.getElementById("editDate").value;
+      const newType = document.getElementById("editType").value;
+
+      if (!newName) {
+        showMessage("Please enter record name.");
+        return;
+      }
+
+      if (!newAmountInput || newAmountInput <= 0) {
+        showMessage("Please enter a valid amount.");
+        return;
+      }
+
+      if (!newDateInput) {
+        showMessage("Please select a date.");
+        return;
+      }
+
+      const oldIndex = records[editingFriend].findIndex(function(record) {
+        return record.id === editingRecordId;
+      });
+
+      if (oldIndex === -1) {
+        showMessage("Record not found.");
+        return;
+      }
+
+      const oldRecord = records[editingFriend][oldIndex];
+      const editedAmount = newType === "expense" ? newAmountInput : -newAmountInput;
+
+      const editedRecord = {
+        id: oldRecord.id,
+        type: newType,
+        itemName: newName,
+        amount: editedAmount,
+        date: displayDateFromInput(newDateInput),
+        totalCost: oldRecord.totalCost || null
+      };
+
+      records[editingFriend].splice(oldIndex, 1);
+      records[newFriend].push(editedRecord);
+
+      saveData();
+      renderRecords();
+      cancelEdit();
+      showMessage("Record updated successfully.");
+    }
+
+    function cancelEdit() {
+      editingFriend = null;
+      editingRecordId = null;
+      document.getElementById("editName").value = "";
+      document.getElementById("editAmount").value = "";
+      document.getElementById("editDate").value = "";
+      document.getElementById("editSection").style.display = "none";
+    }
+
+    function deleteRecord(friend, recordId) {
+      let foundIndex = -1;
+
+      for (let i = 0; i < records[friend].length; i++) {
+        if (records[friend][i].id === recordId) {
+          foundIndex = i;
+          break;
+        }
+      }
+
+      if (foundIndex === -1) {
+        showMessage("Record not found.");
+        return;
+      }
+
+      records[friend].splice(foundIndex, 1);
+
+      if (editingFriend === friend && editingRecordId === recordId) {
+        cancelEdit();
+      }
+
+      saveData();
+      renderRecords();
+      showMessage("Record deleted.");
+    }
+
+    function clearAll() {
+      records = createEmptyRecords();
+      saveData();
+      cancelEdit();
+      closeCopySection();
+      renderRecords();
+      showMessage("All records cleared.");
+    }
+
+    function makeText(tag, text, className) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    function buildFriendText(friend) {
+      const friendRecords = records[friend] || [];
+      const total = friendRecords.reduce(function(sum, item) {
+        return sum + getRecordAmount(item);
+      }, 0);
+
+      const balance = getBalanceInfo(total);
+      let text = "Cost Split Record for " + friend + "\n";
+      text += "-------------------------\n";
+
+      if (friendRecords.length === 0) {
+        text += "No records yet.\n";
+      } else {
+        friendRecords.forEach(function(item, index) {
+          const amount = getRecordAmount(item);
+          const sign = amount >= 0 ? "+" : "-";
+          text += (index + 1) + ". " + item.date + " - " + getRecordLabel(item) + " - " + sign + "$" + Math.abs(amount).toFixed(2) + "\n";
+        });
+      }
+
+      text += "\nTotal: " + balance.amount + "\n";
+      text += "Status: " + balance.label;
+
+      return text;
+    }
+
+    function showCopySection(friend) {
+      const text = buildFriendText(friend);
+      document.getElementById("copyText").value = text;
+      document.getElementById("copySection").style.display = "block";
+      document.getElementById("copySection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function closeCopySection() {
+      document.getElementById("copyText").value = "";
+      document.getElementById("copySection").style.display = "none";
+    }
+
+    function copyTextToClipboard() {
+      const textArea = document.getElementById("copyText");
+      textArea.focus();
+      textArea.select();
+      textArea.setSelectionRange(0, 99999);
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textArea.value).then(function() {
+          showMessage("Records copied.");
+        }).catch(function() {
+          document.execCommand("copy");
+          showMessage("Records copied.");
+        });
+      } else {
+        document.execCommand("copy");
+        showMessage("Records copied.");
+      }
+    }
+
+    function renderRecords() {
+      const recordsDiv = document.getElementById("records");
+      recordsDiv.innerHTML = "";
+
+      friends.forEach(function(friend) {
+        const friendRecords = records[friend] || [];
+        const total = friendRecords.reduce(function(sum, item) {
+          return sum + getRecordAmount(item);
+        }, 0);
+
+        const balance = getBalanceInfo(total);
+
+        const friendCard = document.createElement("div");
+        friendCard.className = "friend-card";
+
+        const header = document.createElement("div");
+        header.className = "friend-header";
+
+        const friendName = makeText("span", friend, "");
+        const balanceAmount = makeText("span", balance.amount, balance.className);
+
+        header.appendChild(friendName);
+        header.appendChild(balanceAmount);
+
+        const balanceLabel = makeText("div", balance.label, "balance-label");
+
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.textContent = "Copy " + friend + " Records";
+        copyButton.className = "copy-btn";
+        copyButton.onclick = function() {
+          showCopySection(friend);
+        };
+
+        friendCard.appendChild(header);
+        friendCard.appendChild(balanceLabel);
+        friendCard.appendChild(copyButton);
+
+        if (friendRecords.length === 0) {
+          friendCard.appendChild(makeText("div", "No records yet", "empty"));
+        } else {
+          const reversedRecords = friendRecords.slice().reverse();
+
+          reversedRecords.forEach(function(item) {
+            const amount = getRecordAmount(item);
+            const amountClass = amount >= 0 ? "record-amount positive" : "record-amount negative";
+            const amountText = amount >= 0 ? "+$" + amount.toFixed(2) : "-$" + Math.abs(amount).toFixed(2);
+
+            const recordRow = document.createElement("div");
+            recordRow.className = "record";
+
+            const left = document.createElement("div");
+            const itemTitle = makeText("strong", item.itemName, "");
+            const itemDate = makeText("small", item.date, "");
+            left.appendChild(itemTitle);
+            left.appendChild(itemDate);
+
+            const actions = document.createElement("div");
+            actions.className = "record-actions";
+
+            const amountDiv = makeText("div", amountText, amountClass);
+
+            const editButton = document.createElement("button");
+            editButton.type = "button";
+            editButton.textContent = "Edit";
+            editButton.className = "small-btn edit-btn";
+            editButton.onclick = function() {
+              startEdit(friend, item.id);
+            };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "small-btn delete-btn";
+            deleteButton.onclick = function() {
+              const confirmDelete = confirm("Delete this record?");
+              if (confirmDelete) {
+                deleteRecord(friend, item.id);
+              }
+            };
+
+            actions.appendChild(amountDiv);
+            actions.appendChild(editButton);
+            actions.appendChild(deleteButton);
+
+            recordRow.appendChild(left);
+            recordRow.appendChild(actions);
+            friendCard.appendChild(recordRow);
+          });
+        }
+
+        recordsDiv.appendChild(friendCard);
+      });
+    }
+
+    document.getElementById("saveExpenseBtn").onclick = saveExpense;
+    document.getElementById("savePaymentBtn").onclick = savePayment;
+    document.getElementById("saveEditBtn").onclick = saveEditedRecord;
+    document.getElementById("cancelEditBtn").onclick = cancelEdit;
+    document.getElementById("copyTextBtn").onclick = copyTextToClipboard;
+    document.getElementById("closeCopyBtn").onclick = closeCopySection;
+
+    document.getElementById("clearAllBtn").onclick = function() {
+      const confirmClear = confirm("Are you sure you want to clear all records?");
+      if (confirmClear) {
+        clearAll();
+      }
+    };
+
+    renderRecords();
+  </script>
+</body>
+</html>
